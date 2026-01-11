@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summary Result</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen py-8">
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+        <h1 class="text-3xl font-bold mb-6 text-center text-blue-600">Executive Summary</h1>
+        <div class="mb-6">
+            {% if summary_html.strip() and '<' in summary_html %}
+                <div class="prose prose-lg max-w-none text-gray-800" id="summary-content">{{ summary_html | safe }}</div>
+            {% else %}
+                <pre class="whitespace-pre-wrap text-gray-800" id="summary-content">{{ summary_text }}</pre>
+            {% endif %}
+        </div>
+        <div class="flex flex-wrap gap-4 justify-center">
+            <button onclick="copyToClipboard()" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition-colors">
+                Copy to Clipboard
+            </button>
+            <a href="#" onclick="downloadSummary()" class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded transition-colors">
+                Download as .txt
+            </a>
+            <a href="{{ url_for('index') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors">
+                Analyze Another PDF
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function copyToClipboard() {
+            const summaryText = document.getElementById('summary-content').innerText;
+            navigator.clipboard.writeText(summaryText).then(() => {
+                showToast('Summary copied to clipboard!');
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function downloadSummary() {
+            const summaryText = document.getElementById('summary-content').innerText;
+            const blob = new Blob([summaryText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'executive_summary.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
